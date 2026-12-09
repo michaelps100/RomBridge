@@ -1,0 +1,25 @@
+# Gradle / build
+.gradle/
+.kotlin/
+build/
+app/build/
+captures/
+*.apk
+*.aab
+
+# configuracao local (caminho do SDK) e chaves
+local.properties
+*.jks
+*.keystore
+
+# IDE
+.idea/
+*.iml
+.vscode/
+
+# binarios de terceiros (baixe com scripts/fetch-binaries.*)
+app/src/main/jniLibs/
+
+# sistema
+.DS_Store
+Thumbs.db
