@@ -21,6 +21,7 @@ front-ends e o GameHub enxergam os arquivos do NAS como se estivessem no aparelh
 - Limite opcional de conexões simultâneas por bloco (útil com servidores Windows)
 - Montagem automática ao ligar, por bloco
 - Log do rclone na tela do bloco, para diagnosticar travamentos
+- Interface em português (padrão) e inglês, com troca pelo botão 🌐 da tela inicial
 - Interface em tela cheia pensada para o controle: carrossel, foco pelo direcional e atalhos
   - **A** abrir · **Y** montar/desmontar · **X** editar · **Start** montar todos · **Select** desmontar todos
 

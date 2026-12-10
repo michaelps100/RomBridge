@@ -1,0 +1,135 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- English translation. The default language (Brazilian Portuguese) is in values/strings.xml. -->
+<resources>
+    <string name="lang_button">🌐  EN</string>
+
+    <!-- controller hints -->
+    <string name="hint_open">Open</string>
+    <string name="hint_toggle">Mount / unmount</string>
+    <string name="hint_edit">Edit</string>
+    <string name="hint_mount_all">Mount all</string>
+    <string name="hint_unmount_all">Unmount all</string>
+    <string name="hint_select">Select</string>
+    <string name="hint_back">Back</string>
+
+    <!-- home screen -->
+    <string name="pserver_missing">⚠ Root service (PServer) not found. This app only works on Retroid/AYN devices.</string>
+    <string name="no_name">(no name)</string>
+    <string name="no_folder">no folder</string>
+    <string name="new_mount">New mount</string>
+    <string name="count_mounted">%1$d of %2$d mounted</string>
+    <string name="empty_hint">Select the + block to create your first mount.</string>
+    <string name="server_online">● %1$s online</string>
+    <string name="server_offline">○ %1$s offline</string>
+
+    <!-- states and pills -->
+    <string name="st_mounting">Mounting…</string>
+    <string name="st_unmounting">Unmounting…</string>
+    <string name="st_mounted">Mounted</string>
+    <string name="st_mounted_since">Mounted since %1$s</string>
+    <string name="st_incomplete">Incomplete</string>
+    <string name="st_failed">Failed</string>
+    <string name="st_unmounted">Unmounted</string>
+    <string name="mode_rw">R/W</string>
+    <string name="mode_ro">Read-only</string>
+    <string name="pill_cache">Cache</string>
+
+    <!-- block screen -->
+    <string name="btn_mount">▶  Mount</string>
+    <string name="btn_unmount">⏏  Unmount</string>
+    <string name="btn_edit">✎  Edit</string>
+    <string name="btn_rclone_log">☰  rclone log</string>
+    <string name="btn_delete">🗑  Delete</string>
+    <string name="details">Details</string>
+    <string name="log">Log</string>
+    <string name="d_server">Server</string>
+    <string name="d_folder">Folder</string>
+    <string name="d_user">User</string>
+    <string name="d_device">On device</string>
+    <string name="d_mode">Mode</string>
+    <string name="d_boot">On boot</string>
+    <string name="d_cache">Cache</string>
+    <string name="d_conn">Connections</string>
+    <string name="v_rw">Read and write</string>
+    <string name="v_boot_auto">Mounts automatically</string>
+    <string name="v_boot_manual">Manual</string>
+    <string name="v_cache_on">Local, up to %1$d GB</string>
+    <string name="v_off">Off</string>
+    <string name="v_conn_limit">Up to %1$d at once</string>
+    <string name="v_no_limit">No limit</string>
+    <string name="log_empty">(no entries yet)</string>
+    <string name="log_reading">Reading the rclone log…</string>
+    <string name="log_header">── rclone log ──</string>
+    <string name="log_current">── current mount ──</string>
+    <string name="log_previous">── previous mount ──</string>
+    <string name="log_rclone_empty">(the rclone log is empty)</string>
+    <string name="pserver_refused">PServer refused the command.</string>
+    <string name="pserver_missing_short">Root service (PServer) not found.</string>
+    <string name="del_title">Delete \"%1$s\"?</string>
+    <string name="del_msg">The block will be unmounted and its settings removed. Files on the server are not affected.</string>
+    <string name="del_ok">Delete</string>
+    <string name="cancel">Cancel</string>
+
+    <!-- wizard -->
+    <string name="title_new">New mount</string>
+    <string name="title_edit">Edit %1$s</string>
+    <string name="step_server">Server</string>
+    <string name="step_access">Credentials</string>
+    <string name="step_folder">Folder</string>
+    <string name="step_dest">Destination</string>
+    <string name="step_hint_1">Pick a saved server, search the network or type the address.</string>
+    <string name="step_hint_2">Enter the user name and password for the share.</string>
+    <string name="step_hint_3">Browse to the folder you want to mount and select \"Use this folder\".</string>
+    <string name="step_hint_4">Name the block. That name becomes the folder in the internal storage.</string>
+    <string name="btn_back">‹  Back</string>
+    <string name="btn_next">Next  ›</string>
+    <string name="btn_connect">Connect  ›</string>
+    <string name="btn_use_folder">Use this folder  ›</string>
+    <string name="btn_save_mount">Save and mount</string>
+    <string name="btn_save_only">Save only</string>
+    <string name="saved_servers">Saved servers</string>
+    <string name="on_network">On the network</string>
+    <string name="scan">⌕  Search the network for servers</string>
+    <string name="scanning">Searching… (up to 15 s)</string>
+    <string name="none_found">No server found. Type the address below.</string>
+    <string name="or_type_address">Or type the address</string>
+    <string name="server_chosen">Server: //%1$s</string>
+    <string name="user_label">User</string>
+    <string name="pass_label">Password</string>
+    <string name="pass_saved_hint">Saved password — leave empty to keep it</string>
+    <string name="connecting">Connecting to //%1$s…</string>
+    <string name="connected">Connected</string>
+    <string name="connect_failed">Connection failed</string>
+    <string name="up">‹  Up</string>
+    <string name="shares_on">Shares on //%1$s</string>
+    <string name="loading">Loading…</string>
+    <string name="no_shares">No visible shares.</string>
+    <string name="no_subfolders">No subfolders. Select \"Use this folder\".</string>
+    <string name="error_fmt">Error: %1$s</string>
+    <string name="block_name_label">Block name (the folder in the internal storage)</string>
+    <string name="dest_preview">Will appear at /sdcard/%1$s  ←  //%2$s/%3$s</string>
+    <string name="opt_write">Allow writing (unchecked = read-only)</string>
+    <string name="opt_auto">Mount automatically on boot</string>
+    <string name="opt_cache">Local cache (recommended for PC games)</string>
+    <string name="opt_cache_desc">Reads in chunks into the device storage. Fewer connections to the server and faster loading after the first time.</string>
+    <string name="cache_max">Maximum size</string>
+    <string name="cache_gb">%1$d GB</string>
+    <string name="conn_label">Simultaneous connections to the server (Windows accepts at most 20)</string>
+    <string name="err_addr_example">Enter a valid address, like 192.168.1.10</string>
+    <string name="err_addr">Enter a valid address</string>
+    <string name="err_user">Enter the user name</string>
+    <string name="err_pass">Enter the password</string>
+    <string name="err_open_share">Open a share first</string>
+    <string name="err_name">Invalid name. Use letters, numbers, space, _ . -</string>
+    <string name="err_conflict">\"%1$s\" conflicts with the block \"%2$s\"</string>
+
+    <!-- connection errors (rclone) -->
+    <string name="e_port">The server does not answer on port 445 (SMB)</string>
+    <string name="e_login">Invalid user name or password</string>
+    <string name="e_refused">The server refused the connection (port 445)</string>
+    <string name="e_timeout">The server did not respond</string>
+    <string name="e_unreachable">The server is unreachable on the network</string>
+    <string name="e_notfound">Folder/share not found</string>
+    <string name="e_unknown">unknown error</string>
+    <string name="e_obscure">failed to obscure the password: %1$s</string>
+</resources>

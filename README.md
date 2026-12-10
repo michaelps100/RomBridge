@@ -21,10 +21,11 @@ GameHub see the files on your NAS as if they were on the device, with read and w
 - Optional per-block limit of simultaneous connections (useful with Windows servers)
 - Per-block auto-mount on boot
 - rclone log on the block screen, to diagnose stalls
+- Portuguese (default) and English interface, switchable in the app
 - Full-screen, controller-friendly UI: carousel, D-pad focus and shortcuts
   - **A** open · **Y** mount/unmount · **X** edit · **Start** mount all · **Select** unmount all
 
-> The app interface is currently in Portuguese. The [setup guide](docs/SETUP.md) translates every label.
+> The app is available in **Portuguese** (default) and **English**: switch with the 🌐 button at the top right of the home screen.
 
 ## How it works
 

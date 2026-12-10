@@ -63,7 +63,7 @@
                 <TextView
                     android:id="@+id/lblSaved"
                     style="@style/Label"
-                    android:text="Servidores salvos" />
+                    android:text="@string/saved_servers" />
 
                 <LinearLayout
                     android:id="@+id/layoutSaved"
@@ -73,13 +73,13 @@
 
                 <TextView
                     style="@style/Label"
-                    android:text="Na rede" />
+                    android:text="@string/on_network" />
 
                 <Button
                     android:id="@+id/btnScan"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:text="⌕  Procurar servidores na rede" />
+                    android:text="@string/scan" />
 
                 <LinearLayout
                     android:id="@+id/layoutFound"
@@ -89,7 +89,7 @@
 
                 <TextView
                     style="@style/Label"
-                    android:text="Ou digite o endereço" />
+                    android:text="@string/or_type_address" />
 
                 <EditText
                     android:id="@+id/etHost"
@@ -117,7 +117,7 @@
 
                 <TextView
                     style="@style/Label"
-                    android:text="Usuário" />
+                    android:text="@string/user_label" />
 
                 <EditText
                     android:id="@+id/etUser"
@@ -129,7 +129,7 @@
 
                 <TextView
                     style="@style/Label"
-                    android:text="Senha" />
+                    android:text="@string/pass_label" />
 
                 <EditText
                     android:id="@+id/etPass"
@@ -166,7 +166,7 @@
                         android:id="@+id/btnUp"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="‹  Subir" />
+                        android:text="@string/up" />
 
                     <TextView
                         android:id="@+id/tvCrumb"
@@ -198,7 +198,7 @@
 
                 <TextView
                     style="@style/Label"
-                    android:text="Nome do bloco (é a pasta no armazenamento interno)" />
+                    android:text="@string/block_name_label" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -236,7 +236,7 @@
                     android:layout_height="wrap_content"
                     android:layout_marginTop="14dp"
                     android:minHeight="48dp"
-                    android:text="Permitir gravação (desmarcado = só leitura)"
+                    android:text="@string/opt_write"
                     android:textSize="15sp" />
 
                 <CheckBox
@@ -244,7 +244,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="48dp"
-                    android:text="Montar automaticamente ao ligar"
+                    android:text="@string/opt_auto"
                     android:textSize="15sp" />
 
                 <CheckBox
@@ -252,7 +252,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:minHeight="48dp"
-                    android:text="Cache local (recomendado para jogos de PC)"
+                    android:text="@string/opt_cache"
                     android:textSize="15sp" />
 
                 <TextView
@@ -260,7 +260,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:paddingStart="32dp"
-                    android:text="Lê em pedaços para o armazenamento do Retroid. Menos conexões com o servidor e carregamentos mais rápidos depois da primeira vez."
+                    android:text="@string/opt_cache_desc"
                     android:textColor="@color/text2"
                     android:textSize="13sp" />
 
@@ -277,7 +277,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="12dp"
-                        android:text="Tamanho máximo"
+                        android:text="@string/cache_max"
                         android:textSize="15sp" />
 
                     <Button
@@ -303,7 +303,7 @@
 
                 <TextView
                     style="@style/Label"
-                    android:text="Conexões simultâneas com o servidor (Windows aceita no máximo 20)" />
+                    android:text="@string/conn_label" />
 
                 <LinearLayout
                     android:layout_width="match_parent"
@@ -351,7 +351,7 @@
             android:id="@+id/btnBack"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Voltar" />
+            android:text="@string/btn_back" />
 
         <View
             android:layout_width="0dp"
@@ -363,7 +363,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginEnd="8dp"
-            android:text="Só salvar"
+            android:text="@string/btn_save_only"
             android:visibility="gone" />
 
         <Button
@@ -371,6 +371,6 @@
             style="@style/BtnPrimary"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Próximo  ›" />
+            android:text="@string/btn_next" />
     </LinearLayout>
 </LinearLayout>

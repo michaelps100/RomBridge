@@ -19,8 +19,8 @@ android {
         applicationId = "dev.nasmount"
         minSdk = 31
         targetSdk = 34
-        versionCode = 19
-        versionName = "3.16"
+        versionCode = 20
+        versionName = "3.17"
         ndk { abiFilters += "arm64-v8a" }
     }
 

@@ -1,4 +1,136 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Portugues (Brasil): idioma padrao. A traducao em ingles fica em values-en/strings.xml. -->
 <resources>
     <string name="app_name">RomBridge</string>
+    <string name="lang_button">🌐  PT</string>
+
+    <!-- dicas do controle -->
+    <string name="hint_open">Abrir</string>
+    <string name="hint_toggle">Montar / desmontar</string>
+    <string name="hint_edit">Editar</string>
+    <string name="hint_mount_all">Montar todos</string>
+    <string name="hint_unmount_all">Desmontar todos</string>
+    <string name="hint_select">Selecionar</string>
+    <string name="hint_back">Voltar</string>
+
+    <!-- tela inicial -->
+    <string name="pserver_missing">⚠ Serviço root (PServer) não encontrado. Este app só funciona em Retroid/AYN.</string>
+    <string name="no_name">(sem nome)</string>
+    <string name="no_folder">sem pasta</string>
+    <string name="new_mount">Nova montagem</string>
+    <string name="count_mounted">%1$d de %2$d montado(s)</string>
+    <string name="empty_hint">Selecione o bloco + para criar sua primeira montagem.</string>
+    <string name="server_online">● %1$s online</string>
+    <string name="server_offline">○ %1$s offline</string>
+
+    <!-- estados e etiquetas -->
+    <string name="st_mounting">Montando…</string>
+    <string name="st_unmounting">Desmontando…</string>
+    <string name="st_mounted">Montado</string>
+    <string name="st_mounted_since">Montado desde %1$s</string>
+    <string name="st_incomplete">Incompleto</string>
+    <string name="st_failed">Falhou</string>
+    <string name="st_unmounted">Desmontado</string>
+    <string name="mode_rw">R/W</string>
+    <string name="mode_ro">Só leitura</string>
+    <string name="pill_cache">Cache</string>
+
+    <!-- tela do bloco -->
+    <string name="btn_mount">▶  Montar</string>
+    <string name="btn_unmount">⏏  Desmontar</string>
+    <string name="btn_edit">✎  Editar</string>
+    <string name="btn_rclone_log">☰  Log do rclone</string>
+    <string name="btn_delete">🗑  Excluir</string>
+    <string name="details">Detalhes</string>
+    <string name="log">Log</string>
+    <string name="d_server">Servidor</string>
+    <string name="d_folder">Pasta</string>
+    <string name="d_user">Usuário</string>
+    <string name="d_device">No Retroid</string>
+    <string name="d_mode">Modo</string>
+    <string name="d_boot">Ao ligar</string>
+    <string name="d_cache">Cache</string>
+    <string name="d_conn">Conexões</string>
+    <string name="v_rw">Leitura e gravação</string>
+    <string name="v_boot_auto">Monta sozinho</string>
+    <string name="v_boot_manual">Manual</string>
+    <string name="v_cache_on">Local, até %1$d GB</string>
+    <string name="v_off">Desligado</string>
+    <string name="v_conn_limit">Até %1$d simultâneas</string>
+    <string name="v_no_limit">Sem limite</string>
+    <string name="log_empty">(sem registros ainda)</string>
+    <string name="log_reading">Lendo o log do rclone…</string>
+    <string name="log_header">── log do rclone ──</string>
+    <string name="log_current">── montagem atual ──</string>
+    <string name="log_previous">── montagem anterior ──</string>
+    <string name="log_rclone_empty">(log do rclone vazio)</string>
+    <string name="pserver_refused">O PServer recusou o comando.</string>
+    <string name="pserver_missing_short">Serviço root (PServer) não encontrado.</string>
+    <string name="del_title">Excluir \"%1$s\"?</string>
+    <string name="del_msg">O bloco será desmontado e a configuração apagada. Os arquivos no servidor não são afetados.</string>
+    <string name="del_ok">Excluir</string>
+    <string name="cancel">Cancelar</string>
+
+    <!-- assistente -->
+    <string name="title_new">Nova montagem</string>
+    <string name="title_edit">Editar %1$s</string>
+    <string name="step_server">Servidor</string>
+    <string name="step_access">Acesso</string>
+    <string name="step_folder">Pasta</string>
+    <string name="step_dest">Destino</string>
+    <string name="step_hint_1">Escolha um servidor salvo, procure na rede ou digite o endereço.</string>
+    <string name="step_hint_2">Entre com o usuário e a senha do compartilhamento.</string>
+    <string name="step_hint_3">Navegue até a pasta que você quer montar e toque em \"Usar esta pasta\".</string>
+    <string name="step_hint_4">Dê um nome ao bloco. Ele vira a pasta no armazenamento interno.</string>
+    <string name="btn_back">‹  Voltar</string>
+    <string name="btn_next">Próximo  ›</string>
+    <string name="btn_connect">Conectar  ›</string>
+    <string name="btn_use_folder">Usar esta pasta  ›</string>
+    <string name="btn_save_mount">Salvar e montar</string>
+    <string name="btn_save_only">Só salvar</string>
+    <string name="saved_servers">Servidores salvos</string>
+    <string name="on_network">Na rede</string>
+    <string name="scan">⌕  Procurar servidores na rede</string>
+    <string name="scanning">Procurando… (até 15 s)</string>
+    <string name="none_found">Nenhum servidor encontrado. Digite o endereço abaixo.</string>
+    <string name="or_type_address">Ou digite o endereço</string>
+    <string name="server_chosen">Servidor: //%1$s</string>
+    <string name="user_label">Usuário</string>
+    <string name="pass_label">Senha</string>
+    <string name="pass_saved_hint">Senha salva — deixe vazio para manter</string>
+    <string name="connecting">Conectando em //%1$s…</string>
+    <string name="connected">Conectado</string>
+    <string name="connect_failed">Falha ao conectar</string>
+    <string name="up">‹  Subir</string>
+    <string name="shares_on">Shares em //%1$s</string>
+    <string name="loading">Carregando…</string>
+    <string name="no_shares">Nenhuma share visível.</string>
+    <string name="no_subfolders">Sem subpastas. Toque em \"Usar esta pasta\".</string>
+    <string name="error_fmt">Erro: %1$s</string>
+    <string name="block_name_label">Nome do bloco (é a pasta no armazenamento interno)</string>
+    <string name="dest_preview">Vai aparecer em /sdcard/%1$s  ←  //%2$s/%3$s</string>
+    <string name="opt_write">Permitir gravação (desmarcado = só leitura)</string>
+    <string name="opt_auto">Montar automaticamente ao ligar</string>
+    <string name="opt_cache">Cache local (recomendado para jogos de PC)</string>
+    <string name="opt_cache_desc">Lê em pedaços para o armazenamento do Retroid. Menos conexões com o servidor e carregamentos mais rápidos depois da primeira vez.</string>
+    <string name="cache_max">Tamanho máximo</string>
+    <string name="cache_gb">%1$d GB</string>
+    <string name="conn_label">Conexões simultâneas com o servidor (Windows aceita no máximo 20)</string>
+    <string name="err_addr_example">Digite um endereço válido, como 192.168.1.10</string>
+    <string name="err_addr">Digite um endereço válido</string>
+    <string name="err_user">Digite o usuário</string>
+    <string name="err_pass">Digite a senha</string>
+    <string name="err_open_share">Abra uma share primeiro</string>
+    <string name="err_name">Nome inválido. Use letras, números, espaço, _ . -</string>
+    <string name="err_conflict">\"%1$s\" conflita com o bloco \"%2$s\"</string>
+
+    <!-- erros de conexao (rclone) -->
+    <string name="e_port">O servidor não responde na porta 445 (SMB)</string>
+    <string name="e_login">Usuário ou senha inválidos</string>
+    <string name="e_refused">Servidor recusou a conexão (porta 445)</string>
+    <string name="e_timeout">Servidor não respondeu</string>
+    <string name="e_unreachable">Servidor inacessível na rede</string>
+    <string name="e_notfound">Pasta/share não encontrada</string>
+    <string name="e_unknown">erro desconhecido</string>
+    <string name="e_obscure">falha ao obscurecer a senha: %1$s</string>
 </resources>

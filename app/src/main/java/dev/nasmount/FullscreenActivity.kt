@@ -1,6 +1,7 @@
 package dev.nasmount
 
 import android.app.Activity
+import android.content.Context
 import android.os.Bundle
 import android.view.WindowInsets
 import android.view.WindowInsetsController
@@ -8,6 +9,11 @@ import android.view.WindowManager
 
 /** Base das telas: tela cheia (esconde barra de status e de navegacao; deslize da borda mostra temporariamente). */
 open class FullscreenActivity : Activity() {
+    // aplica o idioma escolhido no app (botao 🌐 da tela inicial)
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(Lang.wrap(newBase))
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.attributes = window.attributes.apply {

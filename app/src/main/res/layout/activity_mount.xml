@@ -57,21 +57,21 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="✎  Editar" />
+                    android:text="@string/btn_edit" />
 
                 <Button
                     android:id="@+id/btnRcloneLog"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="☰  Log do rclone" />
+                    android:text="@string/btn_rclone_log" />
 
                 <Button
                     android:id="@+id/btnDelete"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="🗑  Excluir"
+                    android:text="@string/btn_delete"
                     android:textColor="@color/danger" />
             </LinearLayout>
         </ScrollView>
@@ -88,7 +88,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Detalhes"
+                android:text="@string/details"
                 android:textColor="@color/text2"
                 android:textSize="13sp" />
 
@@ -104,7 +104,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="18dp"
-                android:text="Log"
+                android:text="@string/log"
                 android:textColor="@color/text2"
                 android:textSize="13sp" />
 

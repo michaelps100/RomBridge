@@ -69,10 +69,10 @@ class MountActivity : FullscreenActivity() {
         logScroll = findViewById(R.id.logScroll)
 
         val hints = findViewById<LinearLayout>(R.id.hints)
-        hints.addView(Ui.keyHint(this, "A", "Selecionar") { lastButton.performClick() })
-        hints.addView(Ui.keyHint(this, "B", "Voltar") { finish() })
-        hints.addView(Ui.keyHint(this, "Y", "Montar / desmontar") { toggle() })
-        hints.addView(Ui.keyHint(this, "X", "Editar") { if (busy == null) edit() })
+        hints.addView(Ui.keyHint(this, "A", getString(R.string.hint_select)) { lastButton.performClick() })
+        hints.addView(Ui.keyHint(this, "B", getString(R.string.hint_back)) { finish() })
+        hints.addView(Ui.keyHint(this, "Y", getString(R.string.hint_toggle)) { toggle() })
+        hints.addView(Ui.keyHint(this, "X", getString(R.string.hint_edit)) { if (busy == null) edit() })
         // lembra o ultimo botao de acao focado, para o "A" da barra inferior
         listOf(btnToggle, btnEdit, btnDelete).forEach { b ->
             b.setOnFocusChangeListener { v, has -> if (has) lastButton = v as Button }
@@ -84,10 +84,10 @@ class MountActivity : FullscreenActivity() {
         val btnRcloneLog = findViewById<Button>(R.id.btnRcloneLog)
         btnRcloneLog.setOnFocusChangeListener { v, has -> if (has) lastButton = v as Button }
         btnRcloneLog.setOnClickListener {
-            setLog("Lendo o log do rclone…")
+            setLog(getString(R.string.log_reading))
             bg.execute {
                 val t = mm.fetchRcloneLog(cfg.id)
-                ui.post { setLog("── log do rclone ──\n$t") }
+                ui.post { setLog(getString(R.string.log_header) + "\n" + t) }
             }
         }
 
@@ -115,19 +115,20 @@ class MountActivity : FullscreenActivity() {
         badgeBox.addView(Ui.badge(this, cfg.dest, 84))
         tvName.text = cfg.dest
         details.removeAllViews()
-        row("Servidor", "//${cfg.host}")
-        row("Pasta", cfg.remotePath)
-        row("Usuário", cfg.user)
-        row("No Retroid", "/sdcard/${cfg.dest}")
-        row("Modo", if (cfg.writable) "Leitura e gravação" else "Só leitura")
-        row("Ao ligar", if (cfg.autoMount) "Monta sozinho" else "Manual")
-        row("Cache", if (cfg.cacheFull) "Local, até ${cfg.cacheSizeGb} GB" else "Desligado")
-        row("Conexões", if (cfg.maxConnections > 0) "Até ${cfg.maxConnections} simultâneas" else "Sem limite")
+        row(R.string.d_server, "//${cfg.host}")
+        row(R.string.d_folder, cfg.remotePath)
+        row(R.string.d_user, cfg.user)
+        row(R.string.d_device, "/sdcard/${cfg.dest}")
+        row(R.string.d_mode, getString(if (cfg.writable) R.string.v_rw else R.string.mode_ro))
+        row(R.string.d_boot, getString(if (cfg.autoMount) R.string.v_boot_auto else R.string.v_boot_manual))
+        row(R.string.d_cache, if (cfg.cacheFull) getString(R.string.v_cache_on, cfg.cacheSizeGb) else getString(R.string.v_off))
+        row(R.string.d_conn, if (cfg.maxConnections > 0) getString(R.string.v_conn_limit, cfg.maxConnections) else getString(R.string.v_no_limit))
         setLog(mm.readLog(cfg.id))
         refreshState()
     }
 
-    private fun row(label: String, value: String) {
+    private fun row(labelRes: Int, value: String) {
+        val label = getString(labelRes)
         val r = TableRow(this)
         r.addView(TextView(this).apply {
             text = label
@@ -146,7 +147,7 @@ class MountActivity : FullscreenActivity() {
 
     private fun setLog(s: String) {
         // sem linhas vazias no fim: senao a rolagem para o fim mostra um quadro "vazio"
-        tvLog.text = s.trimEnd().ifBlank { "(sem registros ainda)" }
+        tvLog.text = s.trimEnd().ifBlank { getString(R.string.log_empty) }
         logScroll.post { logScroll.fullScroll(ScrollView.FOCUS_DOWN) }
     }
 
@@ -154,24 +155,25 @@ class MountActivity : FullscreenActivity() {
         val on = mm.isMounted(cfg.id)
         pillRow.removeAllViews()
         when {
-            busy == true -> pillRow.addView(Ui.pill(this, "Montando…", Ui.WARNING))
-            busy == false -> pillRow.addView(Ui.pill(this, "Desmontando…", Ui.WARNING))
+            busy == true -> pillRow.addView(Ui.pill(this, getString(R.string.st_mounting), Ui.WARNING))
+            busy == false -> pillRow.addView(Ui.pill(this, getString(R.string.st_unmounting), Ui.WARNING))
             on -> {
                 val since = mm.mountedSince(cfg.id)
-                val t = since?.let { " desde " + SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(it)) } ?: ""
-                pillRow.addView(Ui.pill(this, "Montado$t", Ui.SUCCESS))
+                val label = since?.let { getString(R.string.st_mounted_since, SimpleDateFormat("HH:mm", Locale.getDefault()).format(Date(it))) }
+                    ?: getString(R.string.st_mounted)
+                pillRow.addView(Ui.pill(this, label, Ui.SUCCESS))
             }
-            mm.readLog(cfg.id).contains("FALHOU") -> pillRow.addView(Ui.pill(this, "Falhou", Ui.DANGER))
-            else -> pillRow.addView(Ui.pill(this, "Desmontado", Ui.NEUTRAL))
+            mm.readLog(cfg.id).contains("FALHOU") -> pillRow.addView(Ui.pill(this, getString(R.string.st_failed), Ui.DANGER))
+            else -> pillRow.addView(Ui.pill(this, getString(R.string.st_unmounted), Ui.NEUTRAL))
         }
-        pillRow.addView(Ui.pill(this, if (cfg.writable) "R/W" else "Só leitura", Ui.NEUTRAL))
+        pillRow.addView(Ui.pill(this, getString(if (cfg.writable) R.string.mode_rw else R.string.mode_ro), Ui.NEUTRAL))
 
         val ok = PServer.available()
-        btnToggle.text = if (on) "⏏  Desmontar" else "▶  Montar"
+        btnToggle.setText(if (on) R.string.btn_unmount else R.string.btn_mount)
         btnToggle.isEnabled = busy == null && ok
         btnEdit.isEnabled = busy == null
         btnDelete.isEnabled = busy == null
-        if (!ok) setLog("Serviço root (PServer) não encontrado.")
+        if (!ok) setLog(getString(R.string.pserver_missing_short))
     }
 
     private fun toggle() = run(!mm.isMounted(cfg.id))
@@ -189,7 +191,7 @@ class MountActivity : FullscreenActivity() {
             ui.post {
                 busy = null
                 refreshState()
-                if (!sent) setLog("O PServer recusou o comando.")
+                if (!sent) setLog(getString(R.string.pserver_refused))
                 else btnToggle.requestFocus()
                 after?.invoke()
             }
@@ -202,9 +204,9 @@ class MountActivity : FullscreenActivity() {
 
     private fun confirmDelete() {
         AlertDialog.Builder(this)
-            .setTitle("Excluir \"${cfg.dest}\"?")
-            .setMessage("O bloco será desmontado e a configuração apagada. Os arquivos no servidor não são afetados.")
-            .setPositiveButton("Excluir") { _, _ ->
+            .setTitle(getString(R.string.del_title, cfg.dest))
+            .setMessage(R.string.del_msg)
+            .setPositiveButton(R.string.del_ok) { _, _ ->
                 val done = {
                     mm.deleteFiles(cfg.id)
                     store.delete(cfg.id)
@@ -212,7 +214,7 @@ class MountActivity : FullscreenActivity() {
                 }
                 if (mm.isMounted(cfg.id)) run(false) { done() } else done()
             }
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton(R.string.cancel, null)
             .show()
     }
 

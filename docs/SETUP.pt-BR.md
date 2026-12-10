@@ -4,6 +4,8 @@
 
 Este guia mostra cada tela e cada opção do RomBridge, com capturas feitas num Retroid Pocket G2.
 
+O app está disponível em **português** (padrão) e **inglês**. Use o botão **🌐 PT / 🌐 EN**, no canto superior direito da tela inicial, para trocar.
+
 - [1. Antes de começar](#1-antes-de-começar)
 - [2. Tela inicial](#2-tela-inicial)
 - [3. Criando uma montagem](#3-criando-uma-montagem)
@@ -49,6 +51,7 @@ Instale o APK (copie para o aparelho e abra com um gerenciador de arquivos, ou u
 | **R/W** / **Só leitura** | Leitura e gravação, ou só leitura. |
 | **Cache** | O bloco usa o cache local. |
 | **+ Nova montagem** | Abre o assistente. |
+| **🌐 PT** / **🌐 EN** | Troca o idioma do app entre português (padrão) e inglês. |
 
 A barra inferior repete os botões do controle. Dá para apertar o botão físico ou tocar na dica:
 

@@ -66,14 +66,20 @@ class MainActivity : FullscreenActivity() {
         tvCount = findViewById(R.id.tvCount)
         tvInfo = findViewById(R.id.tvInfo)
         val hints = findViewById<LinearLayout>(R.id.hints)
-        hints.addView(Ui.keyHint(this, "A", "Abrir") { openFocused() })
-        hints.addView(Ui.keyHint(this, "Y", "Montar / desmontar") { focusedMount()?.let { toggle(it) } })
-        hints.addView(Ui.keyHint(this, "X", "Editar") { editFocused() })
-        hints.addView(Ui.keyHint(this, "☰", "Montar todos") { all(true) })
-        hints.addView(Ui.keyHint(this, "⧉", "Desmontar todos") { all(false) })
+        hints.addView(Ui.keyHint(this, "A", getString(R.string.hint_open)) { openFocused() })
+        hints.addView(Ui.keyHint(this, "Y", getString(R.string.hint_toggle)) { focusedMount()?.let { toggle(it) } })
+        hints.addView(Ui.keyHint(this, "X", getString(R.string.hint_edit)) { editFocused() })
+        hints.addView(Ui.keyHint(this, "☰", getString(R.string.hint_mount_all)) { all(true) })
+        hints.addView(Ui.keyHint(this, "⧉", getString(R.string.hint_unmount_all)) { all(false) })
+
+        // 🌐 PT / EN: alterna o idioma e redesenha a tela
+        findViewById<android.widget.Button>(R.id.btnLang).setOnClickListener {
+            Lang.toggle(this)
+            recreate()
+        }
 
         if (!pserverOk) {
-            tvInfo.text = "⚠ Serviço root (PServer) não encontrado. Este app só funciona em Retroid/AYN."
+            tvInfo.setText(R.string.pserver_missing)
             tvInfo.setTextColor(Ui.DANGER.second)
         } else if (!cleanedThisProcess) {
             // uma vez por execucao: remove montagens e caches que nao pertencem a nenhum bloco
@@ -137,7 +143,7 @@ class MainActivity : FullscreenActivity() {
         addView(Ui.badge(this@MainActivity, m.dest, 64))
         addView(View(this@MainActivity), LinearLayout.LayoutParams(1, 0, 1f))
         addView(TextView(this@MainActivity).apply {
-            text = m.dest.ifEmpty { "(sem nome)" }
+            text = m.dest.ifEmpty { getString(R.string.no_name) }
             textSize = 20f
             typeface = Typeface.DEFAULT_BOLD
             setTextColor(Ui.TEXT)
@@ -145,7 +151,7 @@ class MainActivity : FullscreenActivity() {
             ellipsize = TextUtils.TruncateAt.END
         })
         addView(TextView(this@MainActivity).apply {
-            text = m.remotePath.ifEmpty { "sem pasta" }
+            text = m.remotePath.ifEmpty { getString(R.string.no_folder) }
             textSize = 12f
             setTextColor(Ui.TEXT2)
             isSingleLine = true
@@ -154,10 +160,10 @@ class MainActivity : FullscreenActivity() {
         })
         val row = LinearLayout(this@MainActivity).apply { orientation = LinearLayout.HORIZONTAL }
         val st = Ui.pill(this@MainActivity, "", Ui.NEUTRAL)
-        val md = Ui.pill(this@MainActivity, if (m.writable) "R/W" else "Só leitura", Ui.NEUTRAL)
+        val md = Ui.pill(this@MainActivity, getString(if (m.writable) R.string.mode_rw else R.string.mode_ro), Ui.NEUTRAL)
         row.addView(st)
         row.addView(md)
-        if (m.cacheFull) row.addView(Ui.pill(this@MainActivity, "Cache", Ui.INFO))
+        if (m.cacheFull) row.addView(Ui.pill(this@MainActivity, getString(R.string.pill_cache), Ui.INFO))
         addView(row)
         statePills[m.id] = st
         modePills[m.id] = md
@@ -174,7 +180,7 @@ class MainActivity : FullscreenActivity() {
             setTextColor(Ui.TEXT2)
         })
         addView(TextView(this@MainActivity).apply {
-            text = "Nova montagem"
+            setText(R.string.new_mount)
             textSize = 15f
             gravity = Gravity.CENTER
             setTextColor(Ui.TEXT2)
@@ -187,17 +193,17 @@ class MainActivity : FullscreenActivity() {
             val st = statePills[m.id] ?: continue
             val b = busy[m.id]
             when {
-                b == true -> Ui.setPill(st, "Montando…", Ui.WARNING)
-                b == false -> Ui.setPill(st, "Desmontando…", Ui.WARNING)
-                m.id in mounted -> Ui.setPill(st, "Montado", Ui.SUCCESS)
-                !m.isComplete() -> Ui.setPill(st, "Incompleto", Ui.WARNING)
-                mm.readLog(m.id).contains("FALHOU") -> Ui.setPill(st, "Falhou", Ui.DANGER)
-                else -> Ui.setPill(st, "Desmontado", Ui.NEUTRAL)
+                b == true -> Ui.setPill(st, getString(R.string.st_mounting), Ui.WARNING)
+                b == false -> Ui.setPill(st, getString(R.string.st_unmounting), Ui.WARNING)
+                m.id in mounted -> Ui.setPill(st, getString(R.string.st_mounted), Ui.SUCCESS)
+                !m.isComplete() -> Ui.setPill(st, getString(R.string.st_incomplete), Ui.WARNING)
+                mm.readLog(m.id).contains("FALHOU") -> Ui.setPill(st, getString(R.string.st_failed), Ui.DANGER)
+                else -> Ui.setPill(st, getString(R.string.st_unmounted), Ui.NEUTRAL)
             }
         }
         val n = mounts.count { it.id in mounted }
-        tvCount.text = if (mounts.isEmpty()) "" else "$n de ${mounts.size} montado(s)"
-        if (pserverOk) tvInfo.text = if (mounts.isEmpty()) "Selecione o bloco + para criar sua primeira montagem." else ""
+        tvCount.text = if (mounts.isEmpty()) "" else getString(R.string.count_mounted, n, mounts.size)
+        if (pserverOk) tvInfo.text = if (mounts.isEmpty()) getString(R.string.empty_hint) else ""
     }
 
     private fun refreshStatus() {
@@ -216,7 +222,7 @@ class MainActivity : FullscreenActivity() {
                 hostOnline.putAll(res)
                 serverPills.removeAllViews()
                 res.entries.take(3).forEach { (h, on) ->
-                    serverPills.addView(Ui.pill(this, (if (on) "● " else "○ ") + h + if (on) " online" else " offline",
+                    serverPills.addView(Ui.pill(this, getString(if (on) R.string.server_online else R.string.server_offline, h),
                         if (on) Ui.SUCCESS else Ui.DANGER))
                 }
             }

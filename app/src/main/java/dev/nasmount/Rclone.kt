@@ -36,7 +36,7 @@ class Rclone(private val ctx: Context) {
 
     fun obscure(plain: String): String {
         val r = exec(listOf("obscure", "-"), stdin = plain)
-        if (r.code != 0 || r.out.isBlank()) throw IllegalStateException("falha ao obscurecer senha: ${r.err}")
+        if (r.code != 0 || r.out.isBlank()) throw IllegalStateException(ctx.getString(R.string.e_obscure, r.err))
         return r.out.trim()
     }
 
@@ -64,11 +64,11 @@ class Rclone(private val ctx: Context) {
     }
 
     private fun friendlyError(err: String): String = when {
-        err.contains("logon is invalid", true) || err.contains("LOGON_FAILURE", true) -> "Usuário ou senha inválidos"
-        err.contains("connection refused", true) -> "Servidor recusou a conexão (porta 445)"
-        err.contains("timeout", true) || err.contains("i/o timeout", true) -> "Servidor não respondeu"
-        err.contains("no route", true) || err.contains("unreachable", true) -> "Servidor inacessível na rede"
-        err.contains("not found", true) || err.contains("BAD_NETWORK_NAME", true) -> "Pasta/share não encontrada"
-        else -> err.lines().lastOrNull { it.isNotBlank() } ?: "erro desconhecido"
+        err.contains("logon is invalid", true) || err.contains("LOGON_FAILURE", true) -> ctx.getString(R.string.e_login)
+        err.contains("connection refused", true) -> ctx.getString(R.string.e_refused)
+        err.contains("timeout", true) || err.contains("i/o timeout", true) -> ctx.getString(R.string.e_timeout)
+        err.contains("no route", true) || err.contains("unreachable", true) -> ctx.getString(R.string.e_unreachable)
+        err.contains("not found", true) || err.contains("BAD_NETWORK_NAME", true) -> ctx.getString(R.string.e_notfound)
+        else -> err.lines().lastOrNull { it.isNotBlank() } ?: ctx.getString(R.string.e_unknown)
     }
 }

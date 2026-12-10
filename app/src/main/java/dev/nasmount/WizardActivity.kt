@@ -26,13 +26,8 @@ import java.util.concurrent.Executors
 class WizardActivity : FullscreenActivity() {
     companion object {
         const val EXTRA_ID = "id"
-        private val STEP_NAMES = listOf("Servidor", "Acesso", "Pasta", "Destino")
-        private val STEP_HINTS = listOf(
-            "Escolha um servidor salvo, procure na rede ou digite o endereço.",
-            "Entre com o usuário e a senha do compartilhamento.",
-            "Navegue até a pasta que você quer montar e toque em \"Usar esta pasta\".",
-            "Dê um nome ao bloco. Ele vira a pasta no armazenamento interno.",
-        )
+        private val STEP_NAMES = listOf(R.string.step_server, R.string.step_access, R.string.step_folder, R.string.step_dest)
+        private val STEP_HINTS = listOf(R.string.step_hint_1, R.string.step_hint_2, R.string.step_hint_3, R.string.step_hint_4)
     }
 
     private val bg = Executors.newSingleThreadExecutor()
@@ -117,7 +112,7 @@ class WizardActivity : FullscreenActivity() {
         val loaded = intent.getStringExtra(EXTRA_ID)?.let { store.get(it) }
         cfg = loaded ?: MountCfg()
         isNew = loaded == null
-        tvTitle.text = if (isNew) "Nova montagem" else "Editar ${cfg.dest}"
+        tvTitle.text = if (isNew) getString(R.string.title_new) else getString(R.string.title_edit, cfg.dest)
 
         etHost.setText(cfg.host)
         etUser.setText(cfg.user)
@@ -130,7 +125,7 @@ class WizardActivity : FullscreenActivity() {
         cbCache.isChecked = cfg.cacheFull
         cacheGb = cfg.cacheSizeGb
         fun refreshCache() {
-            tvCacheSize.text = "$cacheGb GB"
+            tvCacheSize.text = getString(R.string.cache_gb, cacheGb)
             rowCacheSize.alpha = if (cbCache.isChecked) 1f else 0.4f
             findViewById<View>(R.id.btnCacheMinus).isEnabled = cbCache.isChecked
             findViewById<View>(R.id.btnCachePlus).isEnabled = cbCache.isChecked
@@ -141,7 +136,7 @@ class WizardActivity : FullscreenActivity() {
         refreshCache()
         maxConn = cfg.maxConnections
         val tvConn = findViewById<TextView>(R.id.tvConn)
-        fun refreshConn() { tvConn.text = if (maxConn == 0) "Sem limite" else "$maxConn" }
+        fun refreshConn() { tvConn.text = if (maxConn == 0) getString(R.string.v_no_limit) else "$maxConn" }
         // 0 (sem limite) -> 4 -> 6 -> ... -> 16
         findViewById<View>(R.id.btnConnMinus).setOnClickListener {
             maxConn = when { maxConn == 0 -> 16; maxConn <= 4 -> 0; else -> maxConn - 2 }; refreshConn()
@@ -179,24 +174,26 @@ class WizardActivity : FullscreenActivity() {
         step = s
         maxStep = maxOf(maxStep, s)
         stepViews.forEachIndexed { i, v -> v.visibility = if (i == s - 1) View.VISIBLE else View.GONE }
-        tvStepHint.text = STEP_HINTS[s - 1]
+        tvStepHint.setText(STEP_HINTS[s - 1])
         buildStepPills()
-        btnBack.text = if (s == 1) "Cancelar" else "‹  Voltar"
+        btnBack.setText(if (s == 1) R.string.cancel else R.string.btn_back)
         btnSaveOnly.visibility = if (s == 4) View.VISIBLE else View.GONE
-        btnNext.text = when (s) {
-            2 -> "Conectar  ›"
-            3 -> "Usar esta pasta  ›"
-            4 -> "Salvar e montar"
-            else -> "Próximo  ›"
-        }
+        btnNext.setText(
+            when (s) {
+                2 -> R.string.btn_connect
+                3 -> R.string.btn_use_folder
+                4 -> R.string.btn_save_mount
+                else -> R.string.btn_next
+            }
+        )
         scroll.scrollTo(0, 0)
         when (s) {
             1 -> (if (layoutSaved.childCount > 0 && isNew) layoutSaved.getChildAt(0) else btnScan).requestFocus()
             2 -> {
-                tvServerChosen.text = "Servidor: //${etHost.text.toString().trim()}"
+                tvServerChosen.text = getString(R.string.server_chosen, etHost.text.toString().trim())
                 tvServerChosen.setTextColor(Ui.TEXT)
                 val known = knownObscured(etHost.text.toString().trim(), etUser.text.toString().trim())
-                etPass.hint = if (known.isNotEmpty()) "Senha salva — deixe vazio para manter" else "Senha"
+                etPass.hint = getString(if (known.isNotEmpty()) R.string.pass_saved_hint else R.string.pass_label)
                 tvConnect.text = ""
                 (if (etUser.text.isEmpty()) etUser else btnNext).requestFocus()
             }
@@ -210,7 +207,8 @@ class WizardActivity : FullscreenActivity() {
 
     private fun buildStepPills() {
         steps.removeAllViews()
-        STEP_NAMES.forEachIndexed { i, name ->
+        STEP_NAMES.forEachIndexed { i, nameRes ->
+            val name = getString(nameRes)
             val n = i + 1
             val colors = when {
                 n == step -> Ui.INFO
@@ -241,12 +239,12 @@ class WizardActivity : FullscreenActivity() {
         when (step) {
             1 -> {
                 val host = etHost.text.toString().trim()
-                if (!MountManager.validHost(host)) return toast("Digite um endereço válido, como 192.168.1.10")
+                if (!MountManager.validHost(host)) return toast(getString(R.string.err_addr_example))
                 goTo(2)
             }
             2 -> connect { goTo(3) }
             3 -> {
-                if (currentPath.isEmpty()) return toast("Abra uma share primeiro")
+                if (currentPath.isEmpty()) return toast(getString(R.string.err_open_share))
                 if (isNew || etDest.text.isBlank()) etDest.setText(currentPath.substringAfterLast("/"))
                 goTo(4)
             }
@@ -279,15 +277,15 @@ class WizardActivity : FullscreenActivity() {
 
     private fun scan() {
         btnScan.isEnabled = false
-        btnScan.text = "Procurando… (até 15 s)"
+        btnScan.setText(R.string.scanning)
         layoutFound.removeAllViews()
         bg.execute {
             val list = try { Discovery(this).find() } catch (_: Exception) { emptyList() }
             ui.post {
                 btnScan.isEnabled = true
-                btnScan.text = "⌕  Procurar servidores na rede"
+                btnScan.setText(R.string.scan)
                 if (list.isEmpty()) {
-                    layoutFound.addView(info("Nenhum servidor encontrado. Digite o endereço abaixo."))
+                    layoutFound.addView(info(getString(R.string.none_found)))
                     etHost.requestFocus()
                 } else {
                     list.forEach { s ->
@@ -314,17 +312,17 @@ class WizardActivity : FullscreenActivity() {
         val host = etHost.text.toString().trim()
         val user = etUser.text.toString().trim()
         val pass = etPass.text.toString()
-        if (!MountManager.validHost(host)) { goTo(1); return toast("Digite um endereço válido") }
-        if (user.isEmpty()) { if (step != 2) goTo(2); return toast("Digite o usuário") }
+        if (!MountManager.validHost(host)) { goTo(1); return toast(getString(R.string.err_addr)) }
+        if (user.isEmpty()) { if (step != 2) goTo(2); return toast(getString(R.string.err_user)) }
         val known = knownObscured(host, user)
-        if (pass.isEmpty() && known.isEmpty()) { if (step != 2) goTo(2); etPass.requestFocus(); return toast("Digite a senha") }
+        if (pass.isEmpty() && known.isEmpty()) { if (step != 2) goTo(2); etPass.requestFocus(); return toast(getString(R.string.err_pass)) }
 
         working = true
         btnNext.isEnabled = false
-        Ui.setPill(tvConnect, "Conectando em //$host…", Ui.WARNING)
+        Ui.setPill(tvConnect, getString(R.string.connecting, host), Ui.WARNING)
         bg.execute {
             val r = runCatching {
-                if (!Discovery.port445Open(host)) throw IllegalStateException("O servidor não responde na porta 445 (SMB)")
+                if (!Discovery.port445Open(host)) throw IllegalStateException(getString(R.string.e_port))
                 val obscured = if (pass.isNotEmpty()) rclone.obscure(pass) else known
                 rclone.listDirs(host, user, obscured, "")
                 obscured
@@ -338,11 +336,11 @@ class WizardActivity : FullscreenActivity() {
                     connUser = user
                     connObscured = it
                     etPass.setText("")
-                    Ui.setPill(tvConnect, "Conectado", Ui.SUCCESS)
+                    Ui.setPill(tvConnect, getString(R.string.connected), Ui.SUCCESS)
                     onOk()
                 }.onFailure {
                     if (step != 2) goTo(2)
-                    Ui.setPill(tvConnect, it.message ?: "Falha ao conectar", Ui.DANGER)
+                    Ui.setPill(tvConnect, it.message ?: getString(R.string.connect_failed), Ui.DANGER)
                 }
             }
         }
@@ -351,11 +349,11 @@ class WizardActivity : FullscreenActivity() {
     // ---------------- etapa 3: pasta ----------------
 
     private fun listFolders() {
-        tvCrumb.text = if (currentPath.isEmpty()) "Shares em //$connHost"
+        tvCrumb.text = if (currentPath.isEmpty()) getString(R.string.shares_on, connHost)
         else "//$connHost  ›  " + currentPath.replace("/", "  ›  ")
         btnUp.isEnabled = currentPath.isNotEmpty()
         gridFolders.removeAllViews()
-        gridFolders.addView(info("Carregando…"))
+        gridFolders.addView(info(getString(R.string.loading)))
         val path = currentPath
         working = true
         bg.execute {
@@ -364,7 +362,7 @@ class WizardActivity : FullscreenActivity() {
                 working = false
                 gridFolders.removeAllViews()
                 r.onSuccess { dirs ->
-                    if (dirs.isEmpty()) gridFolders.addView(info(if (path.isEmpty()) "Nenhuma share visível." else "Sem subpastas. Toque em \"Usar esta pasta\"."))
+                    if (dirs.isEmpty()) gridFolders.addView(info(getString(if (path.isEmpty()) R.string.no_shares else R.string.no_subfolders)))
                     dirs.forEach { d ->
                         val b = Button(this)
                         b.text = (if (path.isEmpty()) "🗄  " else "📁  ") + d
@@ -385,7 +383,7 @@ class WizardActivity : FullscreenActivity() {
                         gridFolders.addView(b)
                     }
                     (if (gridFolders.childCount > 0 && dirs.isNotEmpty()) gridFolders.getChildAt(0) else btnNext).requestFocus()
-                }.onFailure { gridFolders.addView(info("Erro: ${it.message}")) }
+                }.onFailure { gridFolders.addView(info(getString(R.string.error_fmt, it.message ?: ""))) }
             }
         }
     }
@@ -396,15 +394,15 @@ class WizardActivity : FullscreenActivity() {
         val d = etDest.text.toString().trim().trim('/')
         badgePreview.removeAllViews()
         badgePreview.addView(Ui.badge(this, d.ifEmpty { "?" }, 56))
-        tvDestPreview.text = if (d.isEmpty()) "" else "Vai aparecer em /sdcard/$d  ←  //${connHost.ifEmpty { cfg.host }}/$currentPath"
+        tvDestPreview.text = if (d.isEmpty()) "" else getString(R.string.dest_preview, d, connHost.ifEmpty { cfg.host }, currentPath)
     }
 
     private fun save(mountNow: Boolean) {
         val host = connHost.ifEmpty { etHost.text.toString().trim() }
         val user = connUser.ifEmpty { etUser.text.toString().trim() }
         val dest = etDest.text.toString().trim().trim('/')
-        if (!MountManager.validDest(dest)) return toast("Nome inválido. Use letras, números, espaço, _ . -")
-        store.destConflict(cfg.id, dest)?.let { return toast("\"$dest\" conflita com o bloco \"${it.dest}\"") }
+        if (!MountManager.validDest(dest)) return toast(getString(R.string.err_name))
+        store.destConflict(cfg.id, dest)?.let { return toast(getString(R.string.err_conflict, dest, it.dest)) }
         if (currentPath.isEmpty()) return goTo(3)
         val obscured = knownObscured(host, user)
         if (obscured.isEmpty()) return goTo(2)

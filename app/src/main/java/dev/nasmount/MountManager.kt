@@ -158,23 +158,23 @@ class MountManager(private val ctx: Context) {
         script.writeText(
             """
             |#!/system/bin/sh
-            |echo '── montagem atual ──'
+            |echo ${q(ctx.getString(R.string.log_current))}
             |tail -n $lines $src
             |echo
-            |echo '── montagem anterior ──'
+            |echo ${q(ctx.getString(R.string.log_previous))}
             |tail -n ${lines / 2} $old
             |cat $old $src > /data/local/tmp/nasmount_$id.log 2>/dev/null
             |chmod 644 /data/local/tmp/nasmount_$id.log
             |""".trimMargin()
         )
-        if (!PServer.run("sh ${script.absolutePath} > ${f.absolutePath} 2>&1")) return "PServer recusou o comando."
+        if (!PServer.run("sh ${script.absolutePath} > ${f.absolutePath} 2>&1")) return ctx.getString(R.string.pserver_refused)
         val end = System.currentTimeMillis() + 5000
         while (System.currentTimeMillis() < end) {
             Thread.sleep(300)
             val t = try { f.readText() } catch (_: Exception) { "" }
             if (t.isNotEmpty()) return t
         }
-        return "(log do rclone vazio)"
+        return ctx.getString(R.string.log_rclone_empty)
     }
 
     /**

@@ -3,8 +3,11 @@
 **English** · [Português (Brasil)](SETUP.pt-BR.md) · [Back to README](../README.md)
 
 This guide walks through every screen and option of RomBridge, using screenshots taken on a
-Retroid Pocket G2. The app interface is in Portuguese; each label is translated below as
-**Portuguese label** (*English meaning*).
+Retroid Pocket G2.
+
+The app is available in **Portuguese** (default) and **English**. Use the **🌐 PT / 🌐 EN** button
+at the top right of the home screen to switch. The screenshots below show the Portuguese interface,
+so each label is written as **Portuguese label** (*English label*).
 
 - [1. Before you start](#1-before-you-start)
 - [2. Home screen](#2-home-screen)
@@ -52,6 +55,7 @@ the **+** block.
 | **R/W** / **Só leitura** | Read/write or read-only. |
 | **Cache** | The block uses the local cache. |
 | **+ Nova montagem** | *New mount*: opens the wizard. |
+| **🌐 PT** / **🌐 EN** | Switches the app language between Portuguese (default) and English. |
 
 The bottom bar mirrors the controller buttons. You can press the physical button or tap the hint:
 
