@@ -1,4 +1,4 @@
-# NAS Mount
+# RomBridge
 
 Monta pastas compartilhadas da rede (SMB — TrueNAS, Windows, Samba) como pastas
 locais no armazenamento interno de portáteis **Retroid** e **AYN** com Android,
@@ -98,7 +98,7 @@ O APK sai em `app/build/outputs/apk/release/app-release.apk`.
 
 ## Créditos e licenças
 
-- **NAS Mount** — MIT (veja [LICENSE](LICENSE))
+- **RomBridge** — MIT (veja [LICENSE](LICENSE))
 - **Protocolo do PServerBinder** — documentado a partir do [ClusterTune](https://github.com/AurelioB/ClusterTune), de Aurelio Bernal (MIT)
 - **rclone** — [rclone/rclone](https://github.com/rclone/rclone), MIT
 - **fusermount3** — parte do [libfuse](https://github.com/libfuse/libfuse), GPL-2.0

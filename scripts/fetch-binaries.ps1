@@ -13,7 +13,7 @@ $root = Split-Path -Parent $PSScriptRoot
 $dest = Join-Path $root 'app\src\main\jniLibs\arm64-v8a'
 New-Item -ItemType Directory -Force $dest | Out-Null
 
-$tmp = Join-Path ([IO.Path]::GetTempPath()) ('nasmount-' + [guid]::NewGuid())
+$tmp = Join-Path ([IO.Path]::GetTempPath()) ('rombridge-' + [guid]::NewGuid())
 New-Item -ItemType Directory $tmp | Out-Null
 try {
     $zip = Join-Path $tmp 'module.zip'

@@ -12,5 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "NasMount"
+rootProject.name = "RomBridge"
 include(":app")
