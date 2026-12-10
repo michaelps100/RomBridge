@@ -1,107 +1,113 @@
 # RomBridge
 
-Monta pastas compartilhadas da rede (SMB — TrueNAS, Windows, Samba) como pastas
-locais no armazenamento interno de portáteis **Retroid** e **AYN** com Android,
-**sem root**. Emuladores e front-ends enxergam os arquivos do NAS como se estivessem
-no aparelho, com leitura e gravação.
+**English** · [Português (Brasil)](README.pt-BR.md)
 
-![Tela inicial](docs/home.png)
+Mount SMB network shares (TrueNAS, Samba, Windows) as local folders on the internal storage of
+**Retroid** and **AYN** Android handhelds, **no root required**. Emulators, front-ends and
+GameHub see the files on your NAS as if they were on the device, with read and write access.
 
-## Recursos
+![Home screen](docs/img/01-home.png)
 
-- Vários blocos de montagem, cada um ligando uma pasta do servidor a uma pasta em `/sdcard`
-- Busca de servidores na rede (mDNS `_smb._tcp` + varredura da porta 445) ou endereço manual
-- Assistente em 4 etapas: servidor → acesso → pasta → destino
-- Servidores salvos reaproveitados ao criar novos blocos
-- Leitura e gravação (cache de escrita local) ou só leitura
-- Cache local opcional por bloco (lê em pedaços para o armazenamento do aparelho), com tamanho máximo ajustável
-- Limite opcional de conexões simultâneas por bloco (útil com servidores Windows)
-- Montagem automática ao ligar, por bloco
-- Log do rclone na tela do bloco, para diagnosticar travamentos
-- Interface em tela cheia pensada para o controle: carrossel, foco pelo direcional e atalhos
-  - **A** abrir · **Y** montar/desmontar · **X** editar · **Start** montar todos · **Select** desmontar todos
+📖 **[Setup guide with screenshots](docs/SETUP.md)**: every screen and option explained.
 
-## Como funciona
+## Features
 
-O kernel do Android 15 (GKI) **não tem suporte a SMB/CIFS**, mas tem **FUSE**. O app embute
-o [rclone](https://rclone.org), que fala SMB em espaço de usuário e monta via FUSE.
+- Multiple mount blocks, each linking a server folder to a folder in `/sdcard`
+- Network discovery (mDNS `_smb._tcp` + port 445 scan) or manual address
+- 4-step wizard: server → credentials → folder → destination
+- Saved servers are reused when creating new blocks
+- Read/write (local write cache) or read-only
+- Optional per-block local cache (reads chunks into the device storage), with adjustable max size
+- Optional per-block limit of simultaneous connections (useful with Windows servers)
+- Per-block auto-mount on boot
+- rclone log on the block screen, to diagnose stalls
+- Full-screen, controller-friendly UI: carousel, D-pad focus and shortcuts
+  - **A** open · **Y** mount/unmount · **X** edit · **Start** mount all · **Select** unmount all
 
-Montar exige root. Os firmwares da Retroid e da AYN trazem um serviço de sistema,
-`PServerBinder` (daemon `pservice`), que executa comandos como root no namespace global. O app usa
-esse serviço para rodar um script gerado por ele mesmo. O script:
+> The app interface is currently in Portuguese. The [setup guide](docs/SETUP.md) translates every label.
 
-1. inicia `rclone mount` do remote `m_<id>` em `/mnt/nasmount/<id>`
-2. faz `mount --bind` desse ponto em `/data/media/0/<destino>`, que aparece como `/sdcard/<destino>` para todos os apps
+## How it works
 
-A senha nunca é guardada em texto puro. Ela fica apenas *obscurecida* (formato do rclone) no
-armazenamento privado do app.
+The Android 15 kernel (GKI) **has no SMB/CIFS support**, but it does have **FUSE**. The app bundles
+[rclone](https://rclone.org), which speaks SMB in user space and mounts through FUSE.
 
-> ⚠️ O `PServerBinder` executa qualquer comando como root e está disponível para qualquer app do aparelho.
-> Isso é uma característica do firmware, não deste app. Use por sua conta e risco.
+Mounting requires root. Retroid and AYN firmwares ship a system service, `PServerBinder`
+(the `pservice` daemon), that runs commands as root in the global mount namespace. The app uses that
+service to run a script it generates. The script:
 
-## Jogos de PC e servidores Windows
+1. starts `rclone mount` of the remote `m_<id>` at `/mnt/nasmount/<id>`
+2. bind-mounts that point at `/data/media/0/<destination>`, which every app sees as `/sdcard/<destination>`
 
-O compartilhamento de arquivos das edições cliente do Windows (Home, Pro) aceita no máximo
-**20 conexões simultâneas**, e isso não muda com a opção "Máx. usuários" do compartilhamento.
-O rclone abre uma conexão SMB por arquivo aberto. Jogos de PC rodando no Wine/GameHub costumam manter
-dezenas de arquivos abertos (`.pak`, `.dll`), passam do limite e travam. O log do rclone mostra
+The password is never stored in plain text. It is only kept *obscured* (rclone format) in the
+app's private storage.
+
+> ⚠️ `PServerBinder` runs any command as root and is reachable by any app on the device.
+> That is a property of the firmware, not of this app. Use at your own risk.
+
+## PC games and Windows servers
+
+File sharing on client editions of Windows (Home, Pro) accepts at most
+**20 simultaneous connections**, and the share's "Maximum users" setting does not change that.
+rclone opens one SMB connection per open file. PC games running in Wine/GameHub often keep dozens of
+files open (`.pak`, `.dll`), go over the limit and stall. The rclone log shows
 *"No more connections can be made to this remote computer"*.
 
-Para esses casos, ative no bloco:
+For those cases, enable on the block:
 
-- **Cache local** (`--vfs-cache-mode full`): a conexão só fica ocupada enquanto um trecho é baixado,
-  e os acessos seguintes vêm do armazenamento do aparelho
-- **Conexões simultâneas** (`--max-connections`), por exemplo 8: o rclone espera em vez de abrir conexões novas sem parar
+- **Local cache** (`--vfs-cache-mode full`): a connection is only busy while a chunk is downloaded,
+  and later reads come from the device storage
+- **Simultaneous connections** (`--max-connections`), for example 8: rclone waits instead of opening new connections endlessly
 
-Servidores Samba (TrueNAS, Linux) não têm esse limite.
+Samba servers (TrueNAS, Linux) have no such limit, but the same two options also help on Wi-Fi mesh
+networks, where switching nodes briefly stalls every open connection.
 
-## Requisitos
+## Requirements
 
-- Retroid ou AYN com `PServerBinder` (testado no **Retroid Pocket G2**, Android 15). Não funciona em outros aparelhos sem esse serviço.
+- Retroid or AYN device with `PServerBinder` (tested on the **Retroid Pocket G2**, Android 15). It does not work on devices without that service.
 - Android 12+ (minSdk 31), arm64
-- Compartilhamento SMB2/3 acessível na rede local
+- An SMB2/3 share reachable on the local network
 
-## Compilar
+## Building
 
-Requisitos: JDK 17 e Android SDK (platform 34, build-tools 34).
+Requirements: JDK 17 and the Android SDK (platform 34, build-tools 34).
 
 ```powershell
-# 1. baixa rclone e fusermount3 (arm64) e confere o SHA-256
+# 1. download rclone and fusermount3 (arm64) and verify their SHA-256
 scripts\fetch-binaries.ps1      # Windows
 # ./scripts/fetch-binaries.sh   # Linux/macOS
 
-# 2. aponta o SDK (ou defina ANDROID_HOME)
-echo sdk.dir=C:/caminho/para/android-sdk > local.properties
+# 2. point to the SDK (or set ANDROID_HOME)
+echo sdk.dir=C:/path/to/android-sdk > local.properties
 
-# 3. compila
+# 3. build
 .\gradlew assembleRelease
 ```
 
-O APK sai em `app/build/outputs/apk/release/app-release.apk`.
+The APK is written to `app/build/outputs/apk/release/app-release.apk`.
 
-> O build `release` é assinado com a chave de debug, para instalar direto. Para distribuir,
-> configure sua própria chave em `app/build.gradle.kts`.
+> The `release` build is signed with the debug key so it installs directly. To distribute it,
+> configure your own signing key in `app/build.gradle.kts`.
 
-## Estrutura
+## Project layout
 
-| Arquivo | Função |
+| File | Purpose |
 |---|---|
-| `PServer.kt` | chamada ao `PServerBinder` (transação 0, `int 2`, comando, `"0"`) |
-| `MountManager.kt` | gera os scripts root de montar/desmontar por bloco, lê o status em `/proc/self/mounts` e busca o log do rclone |
-| `FullscreenActivity.kt` | base das telas em tela cheia |
-| `Ui.kt` | cores, cartões, etiquetas, selos e dicas do controle |
-| `Rclone.kt` | roda o rclone embutido sem root: obscurecer senha, listar shares e pastas |
-| `Discovery.kt` | busca de servidores (mDNS + porta 445) |
-| `Prefs.kt` | modelo `MountCfg` e armazenamento dos blocos |
-| `MainActivity` / `MountActivity` / `WizardActivity` | carrossel, tela do bloco e assistente |
-| `BootReceiver.kt` | montagem automática após o boot |
+| `PServer.kt` | call to `PServerBinder` (transaction 0, `int 2`, command, `"0"`) |
+| `MountManager.kt` | generates the per-block root mount/unmount scripts, reads status from `/proc/self/mounts` and fetches the rclone log |
+| `FullscreenActivity.kt` | base class for the full-screen activities |
+| `Ui.kt` | colors, cards, pills, badges and controller hints |
+| `Rclone.kt` | runs the bundled rclone without root: obscure password, list shares and folders |
+| `Discovery.kt` | server discovery (mDNS + port 445) |
+| `Prefs.kt` | `MountCfg` model and block storage |
+| `MainActivity` / `MountActivity` / `WizardActivity` | carousel, block screen and wizard |
+| `BootReceiver.kt` | auto-mount after boot |
 
-## Créditos e licenças
+## Credits and licenses
 
-- **RomBridge** — MIT (veja [LICENSE](LICENSE))
-- **Protocolo do PServerBinder** — documentado a partir do [ClusterTune](https://github.com/AurelioB/ClusterTune), de Aurelio Bernal (MIT)
-- **rclone** — [rclone/rclone](https://github.com/rclone/rclone), MIT
-- **fusermount3** — parte do [libfuse](https://github.com/libfuse/libfuse), GPL-2.0
-- Os binários arm64 de rclone e fusermount3 vêm dos pacotes do Termux, como distribuídos no
-  módulo [karilaa-dev/rclone-mount-magisk](https://github.com/karilaa-dev/rclone-mount-magisk) v1.15.
-  Eles não ficam no repositório: são baixados por `scripts/fetch-binaries.*`.
+- **RomBridge**: MIT (see [LICENSE](LICENSE))
+- **PServerBinder protocol**: documented from [ClusterTune](https://github.com/AurelioB/ClusterTune) by Aurelio Bernal (MIT)
+- **rclone**: [rclone/rclone](https://github.com/rclone/rclone), MIT
+- **fusermount3**: part of [libfuse](https://github.com/libfuse/libfuse), GPL-2.0
+- The arm64 rclone and fusermount3 binaries come from Termux packages, as distributed in the
+  [karilaa-dev/rclone-mount-magisk](https://github.com/karilaa-dev/rclone-mount-magisk) v1.15 module.
+  They are not stored in this repository: `scripts/fetch-binaries.*` downloads them.

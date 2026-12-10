@@ -131,21 +131,22 @@ class MountActivity : FullscreenActivity() {
         val r = TableRow(this)
         r.addView(TextView(this).apply {
             text = label
-            textSize = 14f
+            textSize = 13f
             setTextColor(Ui.TEXT2)
-            setPadding(0, Ui.dp(this@MountActivity, 5), Ui.dp(this@MountActivity, 18), Ui.dp(this@MountActivity, 5))
+            setPadding(0, Ui.dp(this@MountActivity, 2), Ui.dp(this@MountActivity, 18), Ui.dp(this@MountActivity, 2))
         })
         r.addView(TextView(this).apply {
             text = value
-            textSize = 14f
+            textSize = 13f
             setTextColor(Ui.TEXT)
-            setPadding(0, Ui.dp(this@MountActivity, 5), 0, Ui.dp(this@MountActivity, 5))
+            setPadding(0, Ui.dp(this@MountActivity, 2), 0, Ui.dp(this@MountActivity, 2))
         })
         details.addView(r)
     }
 
     private fun setLog(s: String) {
-        tvLog.text = s.ifBlank { "(sem registros ainda)" }
+        // sem linhas vazias no fim: senao a rolagem para o fim mostra um quadro "vazio"
+        tvLog.text = s.trimEnd().ifBlank { "(sem registros ainda)" }
         logScroll.post { logScroll.fullScroll(ScrollView.FOCUS_DOWN) }
     }
 

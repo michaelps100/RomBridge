@@ -291,7 +291,7 @@ class WizardActivity : FullscreenActivity() {
                     etHost.requestFocus()
                 } else {
                     list.forEach { s ->
-                        layoutFound.addView(bigButton("🖧  $s") {
+                        layoutFound.addView(bigButton("🌐  $s") {
                             etHost.setText(s.ip)
                             goTo(2)
                         })
