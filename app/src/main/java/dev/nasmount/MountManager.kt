@@ -19,6 +19,14 @@ class MountManager(private val ctx: Context) {
         fun validDest(d: String) = DEST_RE.matches(d) && d.split("/").none { it == "." || it == ".." || it.isBlank() }
         fun validHost(h: String) = HOST_RE.matches(h)
 
+        /** pastas padrao do Android na raiz do armazenamento: montar por cima esconderia dados do sistema/apps */
+        private val SYSTEM_DIRS = setOf(
+            "android", "dcim", "download", "downloads", "documents", "pictures", "movies", "music",
+            "alarms", "notifications", "ringtones", "podcasts", "audiobooks", "recordings", "screenshots",
+        )
+
+        fun isSystemFolder(d: String) = d.trim('/').substringBefore('/').lowercase() in SYSTEM_DIRS
+
         /** aspas simples seguras para shell */
         fun q(s: String) = "'" + s.replace("'", "'\\''") + "'"
 
@@ -38,6 +46,8 @@ class MountManager(private val ctx: Context) {
         for M in ${S}(grep ' fuse.rclone ' /proc/mounts | awk -v a=${q("$srcPrefix:")} -v b=${q("$srcPrefix{")} 'index(${S}1,a)==1 || index(${S}1,b)==1 {print ${S}2}' | sort -r); do
           P=${S}(printf '%b' "${S}M")
           case "${S}P" in /mnt/nasmount*|/data/media/*) umount -l "${S}P" && echo "desmontado: ${S}P" ;; esac
+          # a pasta no armazenamento so existe enquanto montado; rmdir nunca apaga pasta com arquivos
+          case "${S}P" in /data/media/*) rmdir "${S}P" 2>/dev/null && echo "pasta removida: ${S}P" ;; esac
         done
         pkill -f ${q(killPattern)}
         n=0
@@ -98,6 +108,12 @@ class MountManager(private val ctx: Context) {
             |if grep -q " ${S}DEST " /proc/mounts; then
             |  echo "ERRO: ${S}DEST ja esta montado por outro bloco"; echo "== FALHOU"; exit 1
             |fi
+            |if [ -e "${S}DEST" ] && [ ! -d "${S}DEST" ]; then
+            |  echo "ERRO: ${S}DEST existe e nao e uma pasta; nada foi montado"; echo "== FALHOU"; exit 1
+            |fi
+            |if [ -d "${S}DEST" ] && [ -n "${S}(ls -A "${S}DEST" 2>/dev/null)" ]; then
+            |  echo "ERRO: ${S}DEST ja existe e tem arquivos; nada foi montado para nao esconde-los"; echo "== FALHOU"; exit 1
+            |fi
             |mkdir -p "${S}MNT"
             |mkdir -p "${S}DEST"
             |chown 1023:1023 "${S}DEST"
@@ -108,9 +124,14 @@ class MountManager(private val ctx: Context) {
             |  --dir-cache-time 30m --attr-timeout 30s --contimeout 10s --timeout 20s \
             |  --log-file $W/m_$id.log --log-level NOTICE --daemon --daemon-wait 30s
             |if ! grep -q " ${S}MNT " /proc/mounts; then
-            |  echo "ERRO: rclone nao montou"; tail -n 15 $W/m_$id.log; echo "== FALHOU"; exit 1
+            |  echo "ERRO: rclone nao montou"; tail -n 15 $W/m_$id.log
+            |  rmdir "${S}DEST" "${S}MNT" 2>/dev/null; echo "== FALHOU"; exit 1
             |fi
-            |mount --bind "${S}MNT" "${S}DEST"
+            |if ! mount --bind "${S}MNT" "${S}DEST"; then
+            |  echo "ERRO: nao foi possivel ligar ${S}MNT em ${S}DEST"
+            |  umount -l "${S}MNT"; pkill -f "librclone.so mount m_$id:"; rmdir "${S}DEST" "${S}MNT" 2>/dev/null
+            |  echo "== FALHOU"; exit 1
+            |fi
             |echo "montado: ${S}DEST"
             |echo "== OK"
             |""".trimMargin()
@@ -121,6 +142,7 @@ class MountManager(private val ctx: Context) {
             |echo "== desmontar ${S}(date)"
             |${blockUnmount(id)}
             |rmdir /mnt/nasmount/$id 2>/dev/null
+            |rmdir ${q(dest)} 2>/dev/null
             |grep -qE '^m_$id[:{]' /proc/mounts && echo "== AINDA MONTADO" || echo "== DESMONTADO"
             |""".trimMargin()
         )
@@ -196,6 +218,7 @@ class MountManager(private val ctx: Context) {
             |  P=${S}(printf '%b' "${S}MP")
             |  case "${S}KEEP" in *" ${S}ID "*) continue ;; esac
             |  case "${S}P" in /mnt/nasmount*|/data/media/*) umount -l "${S}P" && echo "desmontado: ${S}P" ;; esac
+            |  case "${S}P" in /data/media/*) rmdir "${S}P" 2>/dev/null && echo "pasta removida: ${S}P" ;; esac
             |  pkill -f "librclone.so mount m_${S}ID:"
             |done
             |for D in $W/cache/*; do
@@ -217,10 +240,53 @@ class MountManager(private val ctx: Context) {
         return PServer.run("sh ${script.absolutePath} > ${out.absolutePath} 2>&1 &")
     }
 
+    enum class DestState { MISSING, EMPTY, HAS_FILES, NOT_DIR, MOUNTED, UNKNOWN }
+
+    /**
+     * Confere (como root) como esta a pasta de destino no armazenamento interno.
+     * Sem root o Android nao deixa o app ver as pastas de outros apps.
+     */
+    fun checkDest(dest: String): DestState {
+        val d = "/data/media/0/" + dest.trim('/')
+        val script = File(files, "check.sh")
+        val out = File(files, "check.txt")
+        script.writeText(
+            """
+            |#!/system/bin/sh
+            |D=${q(d)}
+            |if [ ! -e "${S}D" ]; then echo MISSING
+            |elif grep -q " ${S}D " /proc/mounts; then echo MOUNTED
+            |elif [ ! -d "${S}D" ]; then echo NOT_DIR
+            |elif [ -z "${S}(ls -A "${S}D" 2>/dev/null)" ]; then echo EMPTY
+            |else echo HAS_FILES
+            |fi
+            |""".trimMargin()
+        )
+        out.writeText("")
+        out.setReadable(true, false)
+        out.setWritable(true, false)
+        if (!PServer.run("sh ${script.absolutePath} > ${out.absolutePath} 2>&1")) return DestState.UNKNOWN
+        val end = System.currentTimeMillis() + 5000
+        while (System.currentTimeMillis() < end) {
+            Thread.sleep(200)
+            val t = try { out.readText().trim() } catch (_: Exception) { "" }
+            if (t.isNotEmpty()) return runCatching { DestState.valueOf(t.lines().first().trim()) }.getOrDefault(DestState.UNKNOWN)
+        }
+        return DestState.UNKNOWN
+    }
+
     /** apaga os arquivos do bloco (apos desmontar) */
-    fun deleteFiles(id: String) {
-        // apaga tambem o cache local do bloco (root), ja desmontado
-        PServer.run("rm -rf $W/cache/$id $W/m_$id.conf $W/m_$id.log $W/m_$id.log.1")
+    fun deleteFiles(id: String, dest: String) {
+        // apaga tambem o cache local do bloco (root), ja desmontado, e a pasta de destino se ficou vazia
+        val d = "/data/media/0/" + dest.trim('/')
+        // em script: o PServer corta comandos com mais de 255 bytes (nomes de pasta longos)
+        val script = File(files, "delete_$id.sh")
+        script.writeText(
+            "#!/system/bin/sh\n" +
+                "rm -rf $W/cache/$id $W/m_$id.conf $W/m_$id.log $W/m_$id.log.1\n" +
+                "rmdir ${q(d)} 2>/dev/null\n"
+        )
+        PServer.run("sh ${script.absolutePath}")
         listOf(mountScript(id), umountScript(id), log(id), File(files, "m_$id.conf"), File(files, "rlog_$id.txt"), File(files, "rlog_$id.sh"))
             .forEach { it.delete() }
     }

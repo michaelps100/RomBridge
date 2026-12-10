@@ -208,7 +208,7 @@ class MountActivity : FullscreenActivity() {
             .setMessage(R.string.del_msg)
             .setPositiveButton(R.string.del_ok) { _, _ ->
                 val done = {
-                    mm.deleteFiles(cfg.id)
+                    mm.deleteFiles(cfg.id, cfg.dest)
                     store.delete(cfg.id)
                     finish()
                 }

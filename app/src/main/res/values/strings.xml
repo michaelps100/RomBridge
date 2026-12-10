@@ -124,6 +124,12 @@
     <string name="err_name">Nome inválido. Use letras, números, espaço, _ . -</string>
     <string name="err_conflict">\"%1$s\" conflita com o bloco \"%2$s\"</string>
 
+    <string name="err_system_folder">\"%1$s\" é uma pasta do sistema e não pode ser usada. Escolha outro nome.</string>
+    <string name="checking_dest">Verificando a pasta no armazenamento…</string>
+    <string name="err_dest_files">Já existe uma pasta \"%1$s\" com arquivos no armazenamento. Escolha outro nome para não escondê-los.</string>
+    <string name="err_dest_not_dir">Já existe um arquivo chamado \"%1$s\" no armazenamento. Escolha outro nome.</string>
+    <string name="err_dest_mounted">A pasta \"%1$s\" já está montada por outro bloco.</string>
+
     <!-- erros de conexao (rclone) -->
     <string name="e_port">O servidor não responde na porta 445 (SMB)</string>
     <string name="e_login">Usuário ou senha inválidos</string>

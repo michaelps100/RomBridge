@@ -197,7 +197,8 @@ class WizardActivity : FullscreenActivity() {
                 tvConnect.text = ""
                 (if (etUser.text.isEmpty()) etUser else btnNext).requestFocus()
             }
-            3 -> listFolders()
+            // voltando da etapa 4 sem ter conectado (edicao que pulou direto para o Destino): conecta antes de listar
+            3 -> if (connObscured.isEmpty()) connect { listFolders() } else listFolders()
             4 -> {
                 updateDestPreview()
                 btnNext.requestFocus()
@@ -394,6 +395,12 @@ class WizardActivity : FullscreenActivity() {
         val d = etDest.text.toString().trim().trim('/')
         badgePreview.removeAllViews()
         badgePreview.addView(Ui.badge(this, d.ifEmpty { "?" }, 56))
+        if (d.isNotEmpty() && MountManager.isSystemFolder(d)) {
+            tvDestPreview.text = getString(R.string.err_system_folder, d)
+            tvDestPreview.setTextColor(Ui.DANGER.second)
+            return
+        }
+        tvDestPreview.setTextColor(Ui.TEXT2)
         tvDestPreview.text = if (d.isEmpty()) "" else getString(R.string.dest_preview, d, connHost.ifEmpty { cfg.host }, currentPath)
     }
 
@@ -402,11 +409,44 @@ class WizardActivity : FullscreenActivity() {
         val user = connUser.ifEmpty { etUser.text.toString().trim() }
         val dest = etDest.text.toString().trim().trim('/')
         if (!MountManager.validDest(dest)) return toast(getString(R.string.err_name))
+        if (MountManager.isSystemFolder(dest)) return toast(getString(R.string.err_system_folder, dest))
         store.destConflict(cfg.id, dest)?.let { return toast(getString(R.string.err_conflict, dest, it.dest)) }
         if (currentPath.isEmpty()) return goTo(3)
         val obscured = knownObscured(host, user)
         if (obscured.isEmpty()) return goTo(2)
 
+        // confere a pasta no armazenamento: nao monta por cima de pasta com arquivos (ficariam escondidos)
+        working = true
+        btnNext.isEnabled = false
+        btnSaveOnly.isEnabled = false
+        tvDestPreview.setTextColor(Ui.TEXT2)
+        tvDestPreview.text = getString(R.string.checking_dest)
+        val ownMounted = !isNew && dest == cfg.dest && mm.isMounted(cfg.id)
+        bg.execute {
+            val state = mm.checkDest(dest)
+            ui.post {
+                working = false
+                btnNext.isEnabled = true
+                btnSaveOnly.isEnabled = true
+                val err = when (state) {
+                    MountManager.DestState.HAS_FILES -> getString(R.string.err_dest_files, dest)
+                    MountManager.DestState.NOT_DIR -> getString(R.string.err_dest_not_dir, dest)
+                    MountManager.DestState.MOUNTED -> if (ownMounted) null else getString(R.string.err_dest_mounted, dest)
+                    else -> null
+                }
+                if (err != null) {
+                    tvDestPreview.text = err
+                    tvDestPreview.setTextColor(Ui.DANGER.second)
+                    toast(err)
+                    etDest.requestFocus()
+                } else {
+                    finishSave(host, user, obscured, dest, mountNow)
+                }
+            }
+        }
+    }
+
+    private fun finishSave(host: String, user: String, obscured: String, dest: String, mountNow: Boolean) {
         val wasMounted = !isNew && mm.isMounted(cfg.id)
         cfg = cfg.copy(
             host = host, user = user, obscuredPass = obscured, remotePath = currentPath,

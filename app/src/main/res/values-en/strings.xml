@@ -123,6 +123,12 @@
     <string name="err_name">Invalid name. Use letters, numbers, space, _ . -</string>
     <string name="err_conflict">\"%1$s\" conflicts with the block \"%2$s\"</string>
 
+    <string name="err_system_folder">\"%1$s\" is a system folder and cannot be used. Choose another name.</string>
+    <string name="checking_dest">Checking the folder in the storage…</string>
+    <string name="err_dest_files">A folder \"%1$s\" with files already exists in the storage. Choose another name so they are not hidden.</string>
+    <string name="err_dest_not_dir">A file named \"%1$s\" already exists in the storage. Choose another name.</string>
+    <string name="err_dest_mounted">The folder \"%1$s\" is already mounted by another block.</string>
+
     <!-- connection errors (rclone) -->
     <string name="e_port">The server does not answer on port 445 (SMB)</string>
     <string name="e_login">Invalid user name or password</string>
