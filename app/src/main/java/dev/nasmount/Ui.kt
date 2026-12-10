@@ -63,6 +63,7 @@ object Ui {
     fun pill(ctx: Context, text: String, colors: Pair<Int, Int>): TextView = TextView(ctx).apply {
         this.text = text
         textSize = 12f
+        isSingleLine = true
         setTextColor(colors.second)
         background = rounded(colors.first, dp(ctx, 99))
         setPadding(dp(ctx, 10), dp(ctx, 3), dp(ctx, 10), dp(ctx, 3))

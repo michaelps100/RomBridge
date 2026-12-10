@@ -101,11 +101,11 @@ class MountManager(private val ctx: Context) {
             |mkdir -p "${S}MNT"
             |mkdir -p "${S}DEST"
             |chown 1023:1023 "${S}DEST"
-            |rm -f $W/m_$id.log
+            |[ -f $W/m_$id.log ] && mv -f $W/m_$id.log $W/m_$id.log.1
             |${q(rclone.bin.absolutePath)} mount ${q("m_$id:" + m.remotePath)} "${S}MNT" \
             |  --config $W/m_$id.conf --cache-dir $W/cache/$id \
             |  --allow-other $modeFlags \
-            |  --dir-cache-time 30m --attr-timeout 30s --contimeout 10s --timeout 60s \
+            |  --dir-cache-time 30m --attr-timeout 30s --contimeout 10s --timeout 20s \
             |  --log-file $W/m_$id.log --log-level NOTICE --daemon --daemon-wait 30s
             |if ! grep -q " ${S}MNT " /proc/mounts; then
             |  echo "ERRO: rclone nao montou"; tail -n 15 $W/m_$id.log; echo "== FALHOU"; exit 1
@@ -152,8 +152,22 @@ class MountManager(private val ctx: Context) {
         f.setReadable(true, false)
         f.setWritable(true, false)
         val src = "$W/m_$id.log"
-        val cmd = "tail -n $lines $src > ${f.absolutePath} 2>&1; cp -f $src /data/local/tmp/nasmount_$id.log; chmod 644 /data/local/tmp/nasmount_$id.log"
-        if (!PServer.run(cmd)) return "PServer recusou o comando."
+        val old = "$W/m_$id.log.1"
+        // log atual + log da montagem anterior (guardado ao remontar). Vai em script: o PServer corta em 255 bytes.
+        val script = File(files, "rlog_$id.sh")
+        script.writeText(
+            """
+            |#!/system/bin/sh
+            |echo '── montagem atual ──'
+            |tail -n $lines $src
+            |echo
+            |echo '── montagem anterior ──'
+            |tail -n ${lines / 2} $old
+            |cat $old $src > /data/local/tmp/nasmount_$id.log 2>/dev/null
+            |chmod 644 /data/local/tmp/nasmount_$id.log
+            |""".trimMargin()
+        )
+        if (!PServer.run("sh ${script.absolutePath} > ${f.absolutePath} 2>&1")) return "PServer recusou o comando."
         val end = System.currentTimeMillis() + 5000
         while (System.currentTimeMillis() < end) {
             Thread.sleep(300)
@@ -166,8 +180,8 @@ class MountManager(private val ctx: Context) {
     /** apaga os arquivos do bloco (apos desmontar) */
     fun deleteFiles(id: String) {
         // apaga tambem o cache local do bloco (root), ja desmontado
-        PServer.run("rm -rf $W/cache/$id $W/m_$id.conf $W/m_$id.log")
-        listOf(mountScript(id), umountScript(id), log(id), File(files, "m_$id.conf"), File(files, "rlog_$id.txt"))
+        PServer.run("rm -rf $W/cache/$id $W/m_$id.conf $W/m_$id.log $W/m_$id.log.1")
+        listOf(mountScript(id), umountScript(id), log(id), File(files, "m_$id.conf"), File(files, "rlog_$id.txt"), File(files, "rlog_$id.sh"))
             .forEach { it.delete() }
     }
 
