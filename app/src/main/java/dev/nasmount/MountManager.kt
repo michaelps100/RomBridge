@@ -177,6 +177,46 @@ class MountManager(private val ctx: Context) {
         return "(log do rclone vazio)"
     }
 
+    /**
+     * Desmonta e apaga montagens/caches deste app que nao pertencem a nenhum bloco existente
+     * (ex.: app desinstalado sem excluir os blocos, ou bloco apagado com a montagem ativa).
+     * So toca em origens "m_<id>" do rclone, em /mnt/nasmount, /data/media e /data/local/nasmount.
+     */
+    fun cleanupOrphans(knownIds: Set<String>): Boolean {
+        val keep = " " + knownIds.joinToString(" ") + " "
+        val script = File(files, "cleanup.sh")
+        val out = File(files, "cleanup.txt")
+        script.writeText(
+            """
+            |#!/system/bin/sh
+            |echo "== limpeza ${S}(date)"
+            |KEEP=${q(keep)}
+            |# awk separa "id caminho" (no mksh, "|" dentro de ${S}{...} vira alternancia, entao nada de separador "|")
+            |grep ' fuse.rclone ' /proc/mounts | awk '${S}1 ~ /^m_/ {s=${S}1; sub(/^m_/,"",s); sub(/[:{].*/,"",s); print s" "${S}2}' | sort -r -k2 | while read ID MP; do
+            |  P=${S}(printf '%b' "${S}MP")
+            |  case "${S}KEEP" in *" ${S}ID "*) continue ;; esac
+            |  case "${S}P" in /mnt/nasmount*|/data/media/*) umount -l "${S}P" && echo "desmontado: ${S}P" ;; esac
+            |  pkill -f "librclone.so mount m_${S}ID:"
+            |done
+            |for D in $W/cache/*; do
+            |  [ -d "${S}D" ] || continue
+            |  ID=${S}{D##*/}
+            |  case "${S}KEEP" in *" ${S}ID "*) ;; *) rm -rf "${S}D" $W/m_${S}ID.conf $W/m_${S}ID.log $W/m_${S}ID.log.1; echo "cache apagado: ${S}ID" ;; esac
+            |done
+            |for D in /mnt/nasmount/*; do
+            |  [ -d "${S}D" ] || continue
+            |  ID=${S}{D##*/}
+            |  case "${S}KEEP" in *" ${S}ID "*) ;; *) rmdir "${S}D" 2>/dev/null ;; esac
+            |done
+            |echo "== fim"
+            |""".trimMargin()
+        )
+        out.writeText("")
+        out.setReadable(true, false)
+        out.setWritable(true, false)
+        return PServer.run("sh ${script.absolutePath} > ${out.absolutePath} 2>&1 &")
+    }
+
     /** apaga os arquivos do bloco (apos desmontar) */
     fun deleteFiles(id: String) {
         // apaga tambem o cache local do bloco (root), ja desmontado

@@ -18,6 +18,10 @@ import java.util.concurrent.Executors
 
 /** Tela inicial: carrossel horizontal de blocos (um por montagem) + bloco "+". */
 class MainActivity : FullscreenActivity() {
+    companion object {
+        private var cleanedThisProcess = false
+    }
+
     private val pool = Executors.newCachedThreadPool()
     private val ui = Handler(Looper.getMainLooper())
     private lateinit var store: Store
@@ -71,6 +75,11 @@ class MainActivity : FullscreenActivity() {
         if (!pserverOk) {
             tvInfo.text = "⚠ Serviço root (PServer) não encontrado. Este app só funciona em Retroid/AYN."
             tvInfo.setTextColor(Ui.DANGER.second)
+        } else if (!cleanedThisProcess) {
+            // uma vez por execucao: remove montagens e caches que nao pertencem a nenhum bloco
+            cleanedThisProcess = true
+            val ids = store.all().map { it.id }.toSet()
+            pool.execute { mm.cleanupOrphans(ids) }
         }
     }
 
