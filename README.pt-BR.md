@@ -109,3 +109,5 @@ O APK sai em `app/build/outputs/apk/release/app-release.apk`.
 - Os binários arm64 de rclone e fusermount3 vêm dos pacotes do Termux, como distribuídos no
   módulo [karilaa-dev/rclone-mount-magisk](https://github.com/karilaa-dev/rclone-mount-magisk) v1.15.
   Eles não ficam no repositório: são baixados por `scripts/fetch-binaries.*`.
+- Detalhes, textos das licenças e o código-fonte exigido pela GPL para o fusermount3:
+  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

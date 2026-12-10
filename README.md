@@ -111,3 +111,5 @@ The APK is written to `app/build/outputs/apk/release/app-release.apk`.
 - The arm64 rclone and fusermount3 binaries come from Termux packages, as distributed in the
   [karilaa-dev/rclone-mount-magisk](https://github.com/karilaa-dev/rclone-mount-magisk) v1.15 module.
   They are not stored in this repository: `scripts/fetch-binaries.*` downloads them.
+- Details, license texts and the GPL corresponding source for fusermount3:
+  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

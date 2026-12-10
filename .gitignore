@@ -23,3 +23,7 @@ app/src/main/jniLibs/
 # sistema
 .DS_Store
 Thumbs.db
+
+# chave de assinatura e pacotes da Release (nunca no git)
+keystore.properties
+dist/
