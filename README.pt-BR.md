@@ -1,6 +1,6 @@
 # RomBridge
 
-[English](README.md) · **Português (Brasil)**
+[English](README.md) · **Português (Brasil)** | Faça sua doação: [PayPal](https://www.paypal.com/qrcodes/p2pqrc/7MMWH7MXSPXPS) · [Pix](#apoie-o-projeto)
 
 Monta pastas compartilhadas da rede (SMB: TrueNAS, Samba, Windows) como pastas locais no
 armazenamento interno de portáteis **Retroid** e **AYN** com Android, **sem root**. Emuladores,
@@ -100,6 +100,31 @@ O APK sai em `app/build/outputs/apk/release/app-release.apk`.
 | `Prefs.kt` | modelo `MountCfg` e armazenamento dos blocos |
 | `MainActivity` / `MountActivity` / `WizardActivity` | carrossel, tela do bloco e assistente |
 | `BootReceiver.kt` | montagem automática após o boot |
+
+## Apoie o projeto
+
+Se o RomBridge é útil para você, considere fazer uma doação. Ela ajuda a manter o projeto.
+
+<table>
+  <tr>
+    <th>Worldwide (PayPal)</th>
+    <th>Brasil (PIX)</th>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://www.paypal.com/qrcodes/p2pqrc/7MMWH7MXSPXPS"><img src="docs/img/donate-paypal.png" alt="QR code do PayPal" width="260"></a></td>
+    <td align="center"><img src="docs/img/donate-pix.png" alt="QR code do Pix" width="260"></td>
+  </tr>
+  <tr>
+    <td align="center"><a href="https://www.paypal.com/qrcodes/p2pqrc/7MMWH7MXSPXPS">Doar pelo PayPal</a></td>
+    <td align="center">Chave Pix: <code>f5d5757c-16d9-4204-b270-88655e006deb</code></td>
+  </tr>
+</table>
+
+Pix copia e cola (para pagar pelo próprio celular):
+
+```
+00020126580014br.gov.bcb.pix0136f5d5757c-16d9-4204-b270-88655e006deb5204000053039865802BR5921MICHAEL PEREIRA SILVA6009SAO PAULO62070503***630474F8
+```
 
 ## Créditos e licenças
 
