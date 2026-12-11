@@ -1,6 +1,6 @@
 # RomBridge
 
-**English** · [Português (Brasil)](README.pt-BR.md) | Make a donation: [PayPal](https://www.paypal.com/qrcodes/p2pqrc/7MMWH7MXSPXPS) · [Pix (Brazil)](#support-the-project)
+**English** · [Português (Brasil)](README.pt-BR.md) | Make a donation: [PayPal](https://www.paypal.com/donate/?business=michaelps100@gmail.com&currency_code=USD) · [Pix (Brazil)](#support-the-project)
 
 Mount SMB network shares (TrueNAS, Samba, Windows) as local folders on the internal storage of
 **Retroid** and **AYN** Android handhelds, **no root required**. Emulators, front-ends and
@@ -113,11 +113,11 @@ If RomBridge is useful to you, consider making a donation. It helps keep the pro
     <th>Brasil (PIX)</th>
   </tr>
   <tr>
-    <td align="center"><a href="https://www.paypal.com/qrcodes/p2pqrc/7MMWH7MXSPXPS"><img src="docs/img/donate-paypal.png" alt="PayPal QR code" width="260"></a></td>
+    <td align="center"><a href="https://www.paypal.com/donate/?business=michaelps100@gmail.com&currency_code=USD"><img src="docs/img/donate-paypal.png" alt="PayPal QR code" width="260"></a></td>
     <td align="center"><img src="docs/img/donate-pix.png" alt="Pix QR code" width="260"></td>
   </tr>
   <tr>
-    <td align="center"><a href="https://www.paypal.com/qrcodes/p2pqrc/7MMWH7MXSPXPS">Donate with PayPal</a></td>
+    <td align="center"><a href="https://www.paypal.com/donate/?business=michaelps100@gmail.com&currency_code=USD">Donate with PayPal</a></td>
     <td align="center">Pix key: <code>f5d5757c-16d9-4204-b270-88655e006deb</code></td>
   </tr>
 </table>
